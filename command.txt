@@ -1,0 +1,1 @@
+pyinstaller --onefile --add-data "B Compset_0.ttf;." --add-data "B Compset Bold_0.ttf;."  --add-data "icon.ico;."  --noconsole --icon="icon.ico" main.py
