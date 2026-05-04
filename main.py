@@ -6,7 +6,7 @@ from model import Company
 from pdf import get_resource_path, generate_pdf_bill_all
 from utils import load_companies, save_companies, get_current_persian_period, load_settings, save_settings_file
 from company_dialogs import AddCompanyDialog, EditCompanyDialog, PaymentDialog
-
+from template_dialogs import EditPdfTemplatesDialog
 
 # --- GUI Application ---
 class CompanyBillingApp:
@@ -52,6 +52,9 @@ class CompanyBillingApp:
 
         import_csv_button = tk.Button(self.config_frame, text="ورودی CSV", command=self.import_from_csv)
         import_csv_button.grid(row=1, column=2, padx=5, pady=5, sticky='ew', columnspan=2)
+
+        edit_pdf_text_button = tk.Button(self.config_frame, text="ویرایش قالب PDF", command=self.open_pdf_templates_dialog)
+        edit_pdf_text_button.grid(row=1, column=4, padx=5, pady=5, sticky='ew')
 
         self.config_frame.columnconfigure(1, weight=1)
         self.config_frame.columnconfigure(3, weight=1)
@@ -167,6 +170,7 @@ class CompanyBillingApp:
         new_previous_dept = dialog.previous_dept
         new_page = dialog.company_page
         new_period = dialog.billing_period_months
+        new_penalty = dialog.penalty_amount
 
         if new_name is None:  # User canceled
             return
@@ -189,10 +193,13 @@ class CompanyBillingApp:
         current_bill = self.selected_company.get_current_bill()
         if current_bill:
             current_bill['previous_dept'] = new_previous_dept
+            if new_penalty != current_bill['penalty_amount']:
+                current_bill['penalty_amount'] = new_penalty
+            else:
+                current_bill['penalty_amount'] = current_bill['previous_dept'] * self.profit
 
             # Recalculate total amount and update paid status
-            current_bill['penalty_amount'] = current_bill['previous_dept'] * self.profit
-            new_total = current_bill['base_bill_amount'] + current_bill['penalty_amount'] + new_previous_dept
+            new_total = current_bill['base_bill_amount'] + current_bill['penalty_amount'] + current_bill['previous_dept']
             current_bill['total_bill_amount'] = new_total
 
             # Check if the total paid exceeds the new total and adjust
@@ -378,8 +385,11 @@ class CompanyBillingApp:
             return
         
         selected_companies = [self.companies[i] for i in selected_indices]    
-            
-        default_filename = f"selected_companies_bills.pdf"
+        if len(selected_companies) == 1:
+            default_filename = f"{selected_companies[0].name}.pdf"
+        else:
+            default_filename = f"{selected_companies[0].name}_and_{len(selected_companies)-1}_more.pdf"
+        
         output_path = filedialog.asksaveasfilename(
             defaultextension=".pdf",
             initialfile=default_filename,
@@ -430,6 +440,9 @@ class CompanyBillingApp:
                 self.refresh_company_list()
                 save_companies(self.companies)
                 messagebox.showinfo("Import Successful", f"Successfully imported {len(self.companies)} companies.")
+
+    def open_pdf_templates_dialog(self):
+        EditPdfTemplatesDialog(self.master)
 
 
 if __name__ == "__main__":

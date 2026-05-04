@@ -157,6 +157,7 @@ class EditCompanyDialog(tk.Toplevel):
 
         current_bill = company.get_current_bill()
         self.previous_dept = current_bill['previous_dept'] if current_bill else 0.0
+        self.penalty_amount = current_bill['penalty_amount'] if current_bill else 0.0
 
         parent.update_idletasks()
         parent_x = parent.winfo_x()
@@ -204,8 +205,13 @@ class EditCompanyDialog(tk.Toplevel):
         self.previous_dept_entry.grid(row=7, column=1, padx=5, pady=5, sticky='ew')
         self.previous_dept_entry.insert(0, str(self.previous_dept))
 
+        tk.Label(self, text="مبلغ جریمه:").grid(row=8, column=0, padx=5, pady=5, sticky='w')
+        self.penalty_entry = tk.Entry(self)
+        self.penalty_entry.grid(row=8, column=1, padx=5, pady=5, sticky='ew')
+        self.penalty_entry.insert(0, str(self.penalty_amount))
+
         button_frame = tk.Frame(self)
-        button_frame.grid(row=8, column=0, columnspan=2, pady=10)
+        button_frame.grid(row=9, column=0, columnspan=2, pady=10)
 
         tk.Button(button_frame, text="ذخیره", command=self.on_save).pack(side=tk.LEFT, padx=5)
         tk.Button(button_frame, text="لغو", command=self.on_cancel).pack(side=tk.RIGHT, padx=5)
@@ -233,6 +239,7 @@ class EditCompanyDialog(tk.Toplevel):
         previous_dept_str = self.previous_dept_entry.get().strip()
         page = self.page_entry.get().strip()
         billing_period_str = self.billing_period_entry.get().strip()
+        penalty_str = self.penalty_entry.get().strip()
 
         if not name:
             messagebox.showerror("خطای ورودی", "نام شرکت نمی‌تواند خالی باشد.", parent=self)
@@ -250,6 +257,7 @@ class EditCompanyDialog(tk.Toplevel):
             area = float(area_str)
             coefficient = float(coefficient_str)
             previous_dept = float(previous_dept_str)
+            penalty = float(penalty_str)
 
             if area <= 0:
                 messagebox.showerror("خطای ورودی", "متراژ باید یک عدد مثبت باشد.", parent=self)
@@ -257,8 +265,13 @@ class EditCompanyDialog(tk.Toplevel):
             if coefficient <= 0:
                 messagebox.showerror("خطای ورودی", "ضریب شارژ باید یک عدد مثبت باشد.", parent=self)
                 return
+            if penalty < 0 or previous_dept < 0:
+                messagebox.showerror("خطای ورودی", "جریمه و بدهی باید یک عدد نامنفی باشد.", parent=self)
+                return
+
+
         except ValueError:
-            messagebox.showerror("خطای ورودی", "متراژ و ضریب شارژ باید اعداد معتبر باشند.", parent=self)
+            messagebox.showerror("خطای ورودی", "متراژ و ضریب شارژ و جریمه باید اعداد معتبر باشند.", parent=self)
             return
         try:
             page = int(page)
@@ -290,6 +303,7 @@ class EditCompanyDialog(tk.Toplevel):
         self.company_page = page
         self.previous_dept = previous_dept
         self.billing_period_months = billing_period
+        self.penalty_amount = penalty
         self.destroy()
 
     def on_cancel(self):
@@ -300,6 +314,7 @@ class EditCompanyDialog(tk.Toplevel):
         self.company_page = None
         self.company_coefficient = None
         self.billing_period_months = None
+        self.penalty_amount = None
         self.destroy()
 
 

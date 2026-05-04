@@ -8,7 +8,17 @@ import jdatetime
 from model import Company
 
 DATA_FILE = "companies_data.json"
+TEMPLATES_FILE = "pdf_templates.json"
 APP_NAME = "Companies"
+
+
+DEFAULT_TEMPLATES = {
+    "header": "ابلاغیه شارژ علی‌الحساب شهرک صنعتی شماره یک",
+    "body": "با سلام احتراماً بدینوسیله شارژ واحد صنعتی شما در ماه: {month} به مدت {period} ماه\nسال {year} مبلغ {base_amount} ریال میباشد.\nلطفا در اسرع وقت مبلغ یاد شده بحساب جاری بانک تجارت شماره ۱۴۴۴۰۴۲۲۵۳ و شماره شبا\n۸۳۰۱۸۰۰۰۰۰۰۰۰۰۱۴۴۴۰۴۲۲۵۳     و یا شماره کارت ۵۸۵۹۸۳۷۰۲۱۶۵۳۲۷۰ شرکت خدماتی شهرک\nصنعتی شماره یک اراک واریز و رسید بانکی را تسلیم دفتر شهرک فرمایید.\nضمنا طبق بند ۴ مصوبه مورخ ۱۴۰۱/۱۲/۰۳ که در روزنامه رسمی کار و کارگر نیز چاپ گردیده است،\n به ازای تاخیر در پرداخت ماهیانه %۲/۵ جریمه تاخیر محاسبه و از واحد صنعتی مزبور دریافت میگردد.",
+    "manager_name": "ابراهیم میقانی",
+    "manager_title": "مدیر عامل شرکت",
+    "footer_contact": "شماره واحد مالی شهرک: ۰۹۹۱۲۲۸۲۰۵۶ و ۳۴۱۳۰۳۲۸"
+}
 
 
 def get_current_persian_period(period_months):
@@ -21,8 +31,6 @@ def get_current_persian_period(period_months):
 
     year = today.year
     month = today.month
-
-    month += 1
 
     start_month = ((month - 1) // period_months) * period_months + 1
     start_month = min(start_month, 12)
@@ -92,3 +100,15 @@ def load_settings():
         profit = 0.025
 
     return cost_per_unit_area, profit
+
+def load_pdf_templates():
+    if not os.path.exists(TEMPLATES_FILE):
+        save_pdf_templates(DEFAULT_TEMPLATES)
+        return DEFAULT_TEMPLATES
+    with open(TEMPLATES_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def save_pdf_templates(templates):
+    with open(TEMPLATES_FILE, 'w', encoding='utf-8') as f:
+        json.dump(templates, f, ensure_ascii=False, indent=4)
+        
